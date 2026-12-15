@@ -3,7 +3,7 @@ window.SITE = {
 
   /* Paste the Apps Script Web app URL here (it ends in /exec).
      Leave it empty to preview the site with fake demo data. */
-  apiUrl: 'https://script.google.com/macros/library/d/1S8G50iynVBT_b363p--oQriDPAv5BhEqrZkkioiDBEZJFkIOltpl-Ptc/3',
+  apiUrl: 'https://script.google.com/a/macros/mindworkscounselling.com/s/AKfycbw5jnw7UMjeyUg1P2wB0qwerno9CJadxbYf2wWvmox5Bqm0qXyLn2FXpkaDdIrXktYmSw/exec',
 
   brand: 'Mindworks Counselling',
 
