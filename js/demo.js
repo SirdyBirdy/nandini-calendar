@@ -1,21 +1,22 @@
 /* Fake backend used only while SITE.apiUrl is empty, so you can preview the flow.
-   Demo days: one evening a week, online, two one-hour slots.
+   Demo days: Tuesdays and Thursdays, three one-hour slots, offered at both Viman Nagar and Online.
    Not used once apiUrl is set. */
 window.demo = (() => {
   const PLACES = {
-    online: { dow: 3, address: 'Online (video link sent by email)', label: 'Wednesdays', tag: 'Online', slots: [[1080, 1140], [1155, 1215]] },
+    viman:  { dows: [2, 4], address: 'Viman Nagar, Pune', label: 'Tuesdays and Thursdays', tag: 'Viman Nagar', slots: [[660, 720], [735, 795], [810, 870]] },
+    online: { dows: [2, 4], address: 'Online (Google Meet link sent by email)', label: 'Tuesdays and Thursdays', tag: 'Online', slots: [[660, 720], [735, 795], [810, 870]] },
   };
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const ms = (ds, min) => { const [y, m, d] = ds.split('-').map(Number); return Date.UTC(y, m - 1, d, 0, min) - 330 * 60000; };
   const err = (m, code) => Object.assign(new Error(m), { code });
-  const place = id => PLACES[id] || PLACES.online;
-  const nameOf = id => ({ online: 'Online' })[id];
+  const place = id => PLACES[id] || PLACES.viman;
+  const nameOf = id => ({ viman: 'Viman Nagar', online: 'Online' })[id];
 
   const dates = {};
   Object.keys(PLACES).forEach(id => {
     dates[id] = [];
-    for (let k = 0; k <= 35; k++) { const d = new Date(Date.now() + k * 864e5); if (d.getDay() === PLACES[id].dow) dates[id].push(ymd(d)); }
+    for (let k = 0; k <= 35; k++) { const d = new Date(Date.now() + k * 864e5); if (PLACES[id].dows.indexOf(d.getDay()) >= 0) dates[id].push(ymd(d)); }
   });
 
   // pretend some slots are taken: the 2nd open day has its 2nd slot booked, the 3rd has its last slot booked
@@ -39,7 +40,7 @@ window.demo = (() => {
     return (busy.some(Boolean) ? free.filter(s => busy[s.n - 1] || busy[s.n + 1]) : free).map(s => ({ i: s.i, start: s.start, end: s.end }));
   };
 
-  const idOf = name => Object.keys(PLACES).find(k => nameOf(k) === name) || 'online';
+  const idOf = name => Object.keys(PLACES).find(k => nameOf(k) === name) || 'viman';
   const parse = id => { const [, clinic, ds, i] = String(id).split('|'); return { clinic, ds, i: Number(i) }; };
 
   return {
@@ -71,7 +72,7 @@ window.demo = (() => {
         if (!o) throw err('That time was just taken.', 'taken');
         (booked[cid + '|' + b.date] = booked[cid + '|' + b.date] || new Set()).add(b.i);
         return { ok: true, id: 'demo|' + cid + '|' + b.date + '|' + b.i, token: 'demo', start: o.start, end: o.end,
-          title: b.name + ' with Nandini (' + p.tag + ')', location: p.address, payBy: Date.now() + 24 * 36e5 };
+          title: b.name + ' with Mindworks (' + p.tag + ')', location: p.address, payBy: Date.now() + 24 * 36e5 };
       }
       if (b.action === 'reschedule') {
         const old = parse(b.id), set = booked[old.clinic + '|' + old.ds], p = place(old.clinic);

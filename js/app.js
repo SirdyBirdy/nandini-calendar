@@ -178,9 +178,11 @@
       ${p.caption ? `<p class="cap">${p.caption}</p>` : ''}
       ${p.vpa ? `<div class="vpa"><span>${p.vpa}</span><button id="copy">Copy</button></div>` : ''}
       <a class="btn" href="${link}">Pay with UPI</a>
+      ${p.bank ? `<details class="bank"><summary>${p.bank.title}</summary>${p.bank.rows.map(r => `<div class="bankrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button type="button" id="copybank">Copy details</button></details>` : ''}
       <p class="small">${T.payNote}</p>`;
     $('#held').textContent = b.payBy ? T.heldNote.replace('{deadline}', fmtBy(b.payBy)) : T.heldNoteOpen;
     const img = $('#qrimg'); if (img) img.onerror = () => { $('.qr').innerHTML = qrSvg(link); }; // image missing: generate from the link
+    if (p.bank) $('#copybank').onclick = async e => { try { await navigator.clipboard.writeText(p.bank.rows.map(r => r[0] + ': ' + r[1]).join('\n')); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy'; } };
     if (p.vpa) $('#copy').onclick = async e => { try { await navigator.clipboard.writeText(p.vpa); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy'; } };
   }
 
@@ -327,9 +329,9 @@
   if (SITE.payments[(qs.get('for') || '').toLowerCase()]) PRACTICE = (qs.get('for') || '').toLowerCase();
   if (qs.get('cancel')) cancelView(qs.get('cancel'), qs.get('t') || '');
   else if (qs.get('pay')) payView(qs.get('pay'), qs.get('t') || '');
-  else if (!LOC && SITE.apiUrl) noLinkView();
+  else if (!LOC && SITE.apiUrl && SITE.requireLoc) noLinkView();
   else goto(1);
   tzBanner();
-  const bookingView = !qs.get('cancel') && !qs.get('pay') && !(!LOC && SITE.apiUrl);
+  const bookingView = !qs.get('cancel') && !qs.get('pay') && !(!LOC && SITE.apiUrl && SITE.requireLoc);
   if (bookingView && window.Tour && SITE.tour && !Tour.seen(TOUR_KEY)) setTimeout(() => { if (S.s === 1) clientTour(); }, 1200);
 })();

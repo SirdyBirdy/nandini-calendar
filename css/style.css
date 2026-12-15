@@ -91,3 +91,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #00
 
 .helpbtn{position:fixed;top:8px;right:12px;z-index:20;font:inherit;font-size:13px;padding:6px 12px;border-radius:980px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
 .helpbtn:focus-visible{outline:3px solid #0071e366;outline-offset:2px}
+
+.bank{margin:14px 0 4px;text-align:left;font-size:14px}
+.bank summary{cursor:pointer;color:var(--blue);text-align:center}
+.bankrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.bankrow span{color:var(--sub)}
+.bankrow b{font-weight:600;text-align:right}
+.bank button{margin-top:10px;font:inherit;font-size:13px;padding:6px 14px;border-radius:980px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
